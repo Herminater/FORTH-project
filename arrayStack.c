@@ -3,14 +3,16 @@
 #include <ctype.h>
 #include <math.h>
 #include <string.h>
+
+
 int stackEnd = -1;
-int stack[50];
+int stck[50];
 
 int* pop(void){
     if (stackEnd == -1){
         return NULL;
     }
-    int* holder = &stack[stackEnd];
+    int* holder = &stck[stackEnd];
     stackEnd--;
     return holder;
 }
@@ -20,13 +22,13 @@ void push(int val){
         return;
     }
     stackEnd++;
-    stack[stackEnd] = val;
+    stck[stackEnd] = val;
 }
 
 void printStack(void){
     //printf("%d %d ", stack[0], stackEnd);
     for (int i = 0; i <= stackEnd; i++){
-        printf("%d ", stack[i]);
+        printf("%d ", stck[i]);
     }
     printf("\n");
 }
@@ -36,7 +38,7 @@ void mult(){
         int a = *pop();
         int b = *pop();
         push(a * b);
-    }
+    };
 }
 
 void add(){
@@ -44,7 +46,7 @@ void add(){
         int a = *pop();
         int b = *pop();
         push(a + b);
-    }
+    };
 }
 
 void sub(){
@@ -52,15 +54,15 @@ void sub(){
         int a = *pop();
         int b = *pop();
         push(a - b);
-    }
+    };
 }
 
-void div(){
+void divid(){
     if (stackEnd > 0){
         int a = *pop();
         int b = *pop();
         push(b / a);
-    }
+    };
 }
 
 void mod(){
@@ -68,7 +70,7 @@ void mod(){
         int a = *pop();
         int b = *pop();
         push(b % a);
-    }
+    };
 }
 
 // deler strengen op i dele og pusher digits og kører funktioner
@@ -78,7 +80,7 @@ void passString(char c[]){
     char curr_str[50];
     for (int right = 0; right<strlen(c)-1; right++){ // kør så længe der er char i strengen
 
-        printf("Char is %c \n", c[right]);
+        // printf("Char is %c \n", c[right]);
 
         if (c[right] == ' '){ // hvis et mellemrum findes
             if (isdigit(c[left]) != 0){ // og det er et digit
@@ -105,16 +107,17 @@ void passString(char c[]){
 
 }
 
-int main(void){
-
+int main(void){ 
     bool flag = true;
     char c[100];
     int maxSize = 50;
 
     while (flag){
         //scanf("%c ", &c);
+
         fgets(c, maxSize, stdin);
         passString(c);
+        
 
     //     //printf("%d", isdigit(c));
     //     if (c == 'q'){
@@ -155,13 +158,12 @@ int main(void){
 
     //     }
     //     printStack();
+
     }
 
 
     return 1;
 }
-
-
 
 
 
