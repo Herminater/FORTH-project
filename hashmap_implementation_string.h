@@ -18,16 +18,16 @@ Structures:
     hashMap()
 */
 
-typedef struct bucket_string{
+typedef struct bucket_element{
     int hash;
     char key[KEY_MAX_LENGTH];
     char value[KEY_MAX_LENGTH];
-    struct bucket_string * next;
-} bucket_string;
+    struct bucket_element * next;
+} bucket_element;
 
-typedef struct hashMapString{
-    bucket_string * b[HASH_LENGTH];
-} hashMapString;
+typedef struct hashMapElement{
+    bucket_element * b[HASH_LENGTH];
+} hashMapElement;
 
 // generates hashvalue and assigns index within max_length of the hash map
 int generate_hash_string(char key[]){
@@ -38,8 +38,8 @@ int generate_hash_string(char key[]){
 }
 
 // creates a new bucket for the hashmap
-bucket_string * init_bucket_string(int hsh, char k[], char value[]){ 
-    bucket_string *bu = (bucket_string *) malloc(sizeof(bucket_string));
+bucket_element * init_bucket_element(int hsh, char k[], char value[]){ 
+    bucket_element *bu = (bucket_element *) malloc(sizeof(bucket_element));
     bu->hash = hsh;
     strcpy(bu->key, k); // dette kan blive et problem med allokering af plads og overflow
     strcpy(bu->value, value); // dette kan blive et problem med allokering af plads og overflow
@@ -48,8 +48,8 @@ bucket_string * init_bucket_string(int hsh, char k[], char value[]){
 }
 
 // initializes an empty hashmap with size hash_length
-hashMapString init_hashMap_string(){
-    struct hashMapString map;
+hashMapElement init_hashMap_string(){
+    struct hashMapElement map;
     for (int i=0; i<HASH_LENGTH; i++){
         map.b[i] = NULL;
     }
@@ -58,18 +58,18 @@ hashMapString init_hashMap_string(){
 }
 
 // inserts key,value pair into hashmap
-void put_string(hashMapString *map, char key[], char val[]){
+void put_string(hashMapElement *map, char key[], char val[]){
     int hash = generate_hash_string(key);
 
     // check for colisions
     // if no collisions:
     if (map->b[hash] == NULL){
-        map->b[hash] = init_bucket_string(hash, key, val);
+        map->b[hash] = init_bucket_element(hash, key, val);
         
     }
     // if colission
     else{
-        struct bucket_string * curr = map->b[hash];
+        struct bucket_element * curr = map->b[hash];
         do{ 
             // if value allready present:
             if (strcmp(key, curr->key) == 0){ 
@@ -78,7 +78,7 @@ void put_string(hashMapString *map, char key[], char val[]){
             }
             // if hash is same but value is different
             if (curr->next == NULL){
-                curr->next = init_bucket_string(hash,key,val);
+                curr->next = init_bucket_element(hash,key,val);
                 return;
             }
             curr = curr->next;
@@ -88,9 +88,9 @@ void put_string(hashMapString *map, char key[], char val[]){
 }
 
 // fetches value with key
-char * get_string(hashMapString *map, char key[]){ // retunerer en pointer til en function
+char * get_string(hashMapElement *map, char key[]){ // retunerer en pointer til en function
     int hash = generate_hash_string(key);
-    struct bucket_string * curr = map->b[hash];
+    struct bucket_element * curr = map->b[hash];
 
     if (curr == NULL){ // if nothing on index
         return NULL;
