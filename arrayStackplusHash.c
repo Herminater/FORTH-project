@@ -164,7 +164,7 @@ void EMIT(Stack * stck){ // int as ascii.  popper og printer som ascii
         printf("Not enough items in stack");
     }
 }
-void CR(){ // linjeskift
+void CR(Stack * stck){ // linjeskift
     printf("\n");
 }
 void dup(Stack * stck){ // duplikerer top-værdien
@@ -224,8 +224,8 @@ void rotate(Stack * stck){ // roterer øverste tre værdier
 };
 
 // prototyper
-void define(HashMapArray * hsh_func, HashMapArray * custom_function_map, functions_liste_element list[], int *i);
-void handleList(HashMapArray * hsh_func, HashMapArray * custom_function_map, Stack * stck, functions_liste_element list[], int start, int last);
+void define(HashMapArray * array_of_funcs, HashMapArray * array_of_custom_funcs, functions_liste_element list[], int *i);
+void handleList(HashMapArray * array_of_funcs, HashMapArray * array_of_custom_funcs, Stack * stck, functions_liste_element list[], int start, int last);
 
 void printString(functions_liste_element list[], int * i){ 
 
@@ -258,7 +258,7 @@ int find_subString(functions_liste_element list[], char st[], int start){ // fin
     }
     return -1;
 }
-void loop(HashMapArray * hsh_func, HashMapArray * custom_function_map, Stack * stck, functions_liste_element list[], int * i){ // loop-funktion. Tager en streng og kører funktionen efter do og før loop n gange
+void loop(HashMapArray * array_of_funcs, HashMapArray * array_of_custom_funcs, Stack * stck, functions_liste_element list[], int * i){ // loop-funktion. Tager en streng og kører funktionen efter do og før loop n gange
     *i += 1; // hop over do
     int loop = find_subString(list, "loop", *i);
     int start = pop(stck);
@@ -266,17 +266,17 @@ void loop(HashMapArray * hsh_func, HashMapArray * custom_function_map, Stack * s
 
     loop_counter = start; 
     for (int k=start;k<end;k++){
-        handleList(hsh_func, custom_function_map, stck, list, *i, loop);
+        handleList(array_of_funcs, array_of_custom_funcs, stck, list, *i, loop);
         loop_counter++;
     }
     *i = loop;
 }
-void ifelse(HashMapArray * hsh_func, HashMapArray * custom_function_map, Stack * stck, functions_liste_element list[], int * i){ // conditional funktion. Tager fra første char efter if. 
+void ifelse(HashMapArray * array_of_funcs, HashMapArray * array_of_custom_funcs, Stack * stck, functions_liste_element list[], int * i){ // conditional funktion. Tager fra første char efter if. 
     *i += 1;
 
     int p = pop(stck);
     bool condition = (p == 0) ? false : true;
-    char new[MAXSIZESTACK];
+    char new[MAXSIZE_STACK];
 
     int idx_then = find_subString(list, "then", *i);
     int idx_else = find_subString(list, "else" ,*i);
@@ -289,28 +289,28 @@ void ifelse(HashMapArray * hsh_func, HashMapArray * custom_function_map, Stack *
 
     if (!condition){ // hvis condition ikke er true skal der kun gøres noget hvis der er en else
         if (idx_else != -1){
-            handleList(hsh_func, custom_function_map, stck, list, idx_else+1, idx_then);
+            handleList(array_of_funcs, array_of_custom_funcs, stck, list, idx_else+1, idx_then);
         }
     }else{
         if (idx_else != -1){
-            handleList(hsh_func, custom_function_map, stck, list, *i, idx_else);
+            handleList(array_of_funcs, array_of_custom_funcs, stck, list, *i, idx_else);
         }
         else{
-            handleList(hsh_func, custom_function_map, stck, list, *i, idx_then);
+            handleList(array_of_funcs, array_of_custom_funcs, stck, list, *i, idx_then);
         }
     }
     *i = idx_then;// skip then
 }
-void custom(HashMapArray * hsh_func, HashMapArray * custom_function_map, Stack * stck, char k[], int * i){ // kører en custom funktion fra string_map og map
+void custom(HashMapArray * array_of_funcs, HashMapArray * array_of_custom_funcs, Stack * stck, char k[], int * i){ // kører en custom funktion fra string_map og map
 
     int curr_idx = *i; // vi vil ikke ændre i
 
-    functions_liste_element * function = (get(custom_function_map, k)->element_liste);
-    handleList(hsh_func, custom_function_map, stck, function, 0, ARRAYEND);
+    functions_liste_element * function = (get(array_of_custom_funcs, k)->element_liste);
+    handleList(array_of_funcs, array_of_custom_funcs, stck, function, 0, BIGNUM);
 
     *i = curr_idx;
 }
-void handleList(HashMapArray * hsh_func, HashMapArray * custom_function_map, Stack * stck, functions_liste_element list[], int first, int last){
+void handleList(HashMapArray * array_of_funcs, HashMapArray * array_of_custom_funcs, Stack * stck, functions_liste_element list[], int first, int last){
     void (*fptr)();
     int i=first;
 
@@ -321,10 +321,10 @@ void handleList(HashMapArray * hsh_func, HashMapArray * custom_function_map, Sta
         }
         // vi har en funktion
         else{
-            fptr = (get(hsh_func, list[i].s)->fptr);
+            fptr = (get(array_of_funcs, list[i].s)->fptr);
             
             if (fptr == &define){
-                fptr(hsh_func, custom_function_map, list, &i); // we need to define a function and update indexes after
+                fptr(array_of_funcs, array_of_custom_funcs, list, &i); // we need to define a function and update indexes after
             }
 
             else if (fptr == &printString){
@@ -332,14 +332,14 @@ void handleList(HashMapArray * hsh_func, HashMapArray * custom_function_map, Sta
             }
 
             else if (fptr == &custom){
-                fptr(hsh_func, custom_function_map, stck,list[i].s, &i);
+                fptr(array_of_funcs, array_of_custom_funcs, stck,list[i].s, &i);
             }
 
             else if (fptr == &ifelse){
-                fptr(hsh_func, custom_function_map, stck, list, &i);
+                fptr(array_of_funcs, array_of_custom_funcs, stck, list, &i);
             }
             else if (fptr == &loop){
-                fptr(hsh_func, custom_function_map, stck, list, &i);
+                fptr(array_of_funcs, array_of_custom_funcs, stck, list, &i);
             }
 
             else if (fptr == &i_counter){
@@ -368,7 +368,7 @@ functions_liste_element * splitString(char c[]){
     int curr = 0;
     int function_counter = 0;
 
-    functions_liste_element * list = malloc(sizeof(functions_liste_element)*MAXSIZESTACK);
+    functions_liste_element * list = malloc(sizeof(functions_liste_element)*MAXSIZE_STACK);
 
     for (; right<strlen(c); right++){ // kør så længe der er char i strengen
         if (c[right] == ' '){ // hvis et mellemrum findes
@@ -395,9 +395,9 @@ functions_liste_element * splitString(char c[]){
 
     return list;
 }
-void define(HashMapArray * hsh_func, HashMapArray * custom_function_map, functions_liste_element list[], int * i){ // definerer en ny custom funktion
+void define(HashMapArray * array_of_funcs, HashMapArray * array_of_custom_funcs, functions_liste_element list[], int * i){ // definerer en ny custom funktion
     
-    functions_liste_element * ny_list = malloc(sizeof(functions_liste_element)*MAXSIZESTACK);
+    functions_liste_element * ny_list = malloc(sizeof(functions_liste_element)*MAXSIZE_STACK);
 
     // first one is the key;
     *i += 2; // skip the colon and the key;
@@ -425,47 +425,47 @@ void define(HashMapArray * hsh_func, HashMapArray * custom_function_map, functio
     ny_list[function_count].type = stop;
 
     // gem streng
-    put_elements(custom_function_map, list[first_idx-1].s, ny_list, type_functions_liste_element);
-    put_func(hsh_func, list[first_idx-1].s, &custom, type_func); 
+    put_elements(array_of_custom_funcs, list[first_idx-1].s, ny_list, type_functions_liste_element);
+    put_func(array_of_funcs, list[first_idx-1].s, &custom, type_func); 
 }   
 
 int main(void){
-    HashMapArray * hsh_func = init_hashMapArray(type_func, 10);
-    HashMapArray * custom_function_map = init_hashMapArray(type_functions_liste_element, 10);
+    HashMapArray * array_of_funcs = init_hashMapArray(type_func, 100);
+    HashMapArray * array_of_custom_funcs = init_hashMapArray(type_functions_liste_element, 100);
     Stack * stack = init_stack();
 
     // definer basic functions
 
-    put(hsh_func, "*", (union value)&mult, type_func); 
-    put(hsh_func, "/", (union value)&divid, type_func);
-    put(hsh_func, "+", (union value)&add, type_func);
-    put(hsh_func, "-", (union value)&sub, type_func);
-    put(hsh_func, "mod", (union value)&mod,type_func );
-    put(hsh_func, "=", (union value)&equals,type_func );
-    put(hsh_func, ">", (union value)&less,type_func );
-    put(hsh_func, "<", (union value)&more,type_func );
-    put(hsh_func, "and", (union value)&AND,type_func );
-    put(hsh_func, "or", (union value)&OR,type_func );
-    put(hsh_func, "invert", (union value)&INVERT,type_func );
-    put(hsh_func, ".", (union value)&print,type_func);
-    put(hsh_func, "emit", (union value)&EMIT,type_func );
-    put(hsh_func, "cr", (union value)&CR,type_func);
-    put(hsh_func, "dup", (union value)&dup,type_func);
-    put(hsh_func, "drop", (union value)&drop,type_func);
-    put(hsh_func, "swap", (union value)&swap,type_func);
-    put(hsh_func, "over", (union value)&over,type_func);
-    put(hsh_func, "rot", (union value)&rotate,type_func);
-    put(hsh_func, ":", (union value)&define, type_func);
-    put(hsh_func, ".\"", (union value)&printString,type_func);
-    put(hsh_func, "if", (union value)&ifelse,type_func);
-    put(hsh_func, "do", (union value)&loop,type_func);
-    put(hsh_func, "i", (union value)&i_counter,type_func);
+    put(array_of_funcs, "*", init_value_func(&mult), type_func); 
+    put(array_of_funcs, "/", init_value_func(&divid), type_func);
+    put(array_of_funcs, "+", init_value_func(&add), type_func);
+    put(array_of_funcs, "-", init_value_func(&sub), type_func);
+    put(array_of_funcs, "mod", init_value_func(&mod),type_func );
+    put(array_of_funcs, "=", init_value_func(&equals),type_func );
+    put(array_of_funcs, ">", init_value_func(&less),type_func );
+    put(array_of_funcs, "<", init_value_func(&more),type_func );
+    put(array_of_funcs, "and", init_value_func(&AND),type_func );
+    put(array_of_funcs, "or", init_value_func(&OR),type_func );
+    put(array_of_funcs, "invert", init_value_func(&INVERT),type_func );
+    put(array_of_funcs, ".", init_value_func(&print),type_func);
+    put(array_of_funcs, "emit", init_value_func(&EMIT),type_func );
+    put(array_of_funcs, "cr", init_value_func(&CR), type_func); 
+    put(array_of_funcs, "dup", init_value_func(&dup),type_func);
+    put(array_of_funcs, "drop", init_value_func(&drop),type_func);
+    put(array_of_funcs, "swap", init_value_func(&swap),type_func);
+    put(array_of_funcs, "over", init_value_func(&over),type_func);
+    put(array_of_funcs, "rot", init_value_func(&rotate),type_func);
+    put(array_of_funcs, ":", init_value_func(&define), type_func);
+    put(array_of_funcs, ".\"", init_value_func(&printString),type_func);
+    put(array_of_funcs, "if", init_value_func(&ifelse),type_func);
+    put(array_of_funcs, "do", init_value_func(&loop),type_func);
+    put(array_of_funcs, "i", init_value_func(&i_counter),type_func);
     
-    char c[MAXSIZESTACK]; // holder nuværende input fra brugeren
+    char c[MAXSIZE_STACK]; // holder nuværende input fra brugeren
     int str_length;
 
     while (true){
-        fgets(c, MAXSIZESTACK, stdin);
+        fgets(c, MAXSIZE_STACK, stdin);
         str_length = strlen(c);
 
         if (strcmp(c, "quit") == 0){ // quit-funktion
@@ -482,7 +482,7 @@ int main(void){
         // deler strengen i digits og strings
         functions_liste_element * list = splitString(c);
         // kører respektive funktioner
-        handleList(hsh_func, custom_function_map, stack, list, 0, ARRAYEND);
+        handleList(array_of_funcs, array_of_custom_funcs, stack, list, 0, BIGNUM);
         printStack(stack);
     }
 
