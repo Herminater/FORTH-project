@@ -5,8 +5,8 @@
 #include <string.h>
 #include "interpretor.h"
 
-#define MAXSIZE_CHAR 200
-#define MAXSIZE_STACK 200
+#define MAXSIZE_CHAR 1000
+#define MAXSIZE_STACK 1000
 #define BIGNUM 5000
 
 // this is for testing the elements in the function list
@@ -52,7 +52,15 @@ void divid(Stack * stck){ // popper 2 værdier fra stacken og pusher de to tal d
     if (stck->stackEnd > 0){
         int a = pop(stck);
         int b = pop(stck);
-        push(stck, b / a);
+
+        if (a == 0){
+            push(stck, b);
+            push(stck, a);
+            // printf("Error, division by 0");
+            return;
+        }
+
+        push(stck, b / a); // inverted due to correct implementation
     }
     else{
         printf("Not enough items in stack");
@@ -139,7 +147,7 @@ void print(Stack * stck){ // .  popper og printer
 void EMIT(Stack * stck){ // int as ascii.  popper og printer som ascii
     if (!is_empty(stck)){
         int a = pop(stck);
-        printf("%c ", (char)a);
+        printf("%c", (char)a);
     }
     else{
         printf("Not enough items in stack");
@@ -181,9 +189,9 @@ void over(Stack * stck){ // tager anden øverste og dupper og pusher den
    if (stck->stackEnd > 0){
         int a = pop(stck);
         int b = pop(stck);
-        push(stck, a);
         push(stck, b);
         push(stck, a);
+        push(stck, b);
 
     }
     else{
@@ -196,8 +204,8 @@ void rotate(Stack * stck){ // roterer øverste tre værdier
         int b = pop(stck);
         int c = pop(stck);
         push(stck, b);
-        push(stck, c);
         push(stck, a);
+        push(stck, c);
     }
     else{
         printf("Not enough items in stack");
@@ -277,17 +285,28 @@ void loop(Interpretor * interpretor, functions_liste_element list[], int * i){ /
     Stack * iterator_stack = interpretor->iterator_stack;
     
     *i += 1; // hop over do
-    int loop = find_subString(list, "loop", *i);
+    int saved_i = *i;
+    int s_do = find_subString(list, "do", *i);
+    int lp = find_subString(list, "loop", *i);
+
+    while (lp > s_do && s_do != -1){
+        s_do = find_subString(list, "do", s_do+1);
+        lp = find_subString(list, "loop", lp+1);
+
+    }
+
+    
+
     int start = pop(stck);
     int end = pop(stck);
 
     push(iterator_stack, start);
     for (int k=start;k<end;k++){
-        handleList(interpretor, list, *i, loop);
+        handleList(interpretor, list, *i, lp);
         push(iterator_stack, pop(iterator_stack)+1);
     }
     pop(iterator_stack);
-    *i = loop;
+    *i = lp;
 }
 void ifelse(Interpretor * interpretor, functions_liste_element list[], int * i){ // conditional funktion. Tager fra første char efter if. 
     HashMapArray * variable_store = interpretor->variable_store;
