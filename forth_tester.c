@@ -10,7 +10,8 @@
 
 char ** get_correct(){
 
-    FILE *fp = _popen("runforth.exe < input.txt", "r");
+    // FILE *fp = _popen("runforth.exe < input.txt", "r");
+    FILE *fp = _popen("node runforth.js < input.txt", "r");
 
     char **lines = malloc(MAX_LINES * sizeof(char*));
     if (!lines) return NULL;
@@ -72,20 +73,24 @@ char ** get_mine(){
 }
 
 
+// todo: implementer long i stacken istedet for int. 
+// invert, and, or, =, <, > 
+// implementer -11 fx
+// ser ud som at / giver forkerte resultater i "korrekt"
 
 int main(void) {
-    node *forthCode = generate_test(1); // e.g., "10 . 20 30 * ."
-
+    node *forthCode = generate_test(10); // e.g., "10 . 20 30 * ."
     char * test = ll_to_string(forthCode);
-
+    // char * test = "5 0 do 3 1 do 10 . loop loop ";
     // skriv string til læsefil
     FILE * fptr = fopen("input.txt", "w");
     fputs(test, fptr);
     fclose(fptr);
-
+    
     // kør læsefil på begge 
     char * res_correct = *get_correct();
     char * res_mine = *get_mine();
+    printf("Correct returned: %s \nMine returned: %s \n", res_correct, res_mine);
 
     printf("%s", (strcmp(res_mine, res_correct) == 0) ? "Equal" : "Not equal");
 }
