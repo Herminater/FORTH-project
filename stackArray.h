@@ -4,6 +4,8 @@
 
 #define STACKMAXSIZE 200
 
+// stack lavet med et array
+
 typedef struct Stack{
     int stackEnd;
     int * list[STACKMAXSIZE];

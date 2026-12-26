@@ -9,6 +9,7 @@
 #define MAX_STRING_LEN 1000
 #define MAX_AMOUNT_OF_TOKENS 1000
 
+// funktioner der laver tilfældige test-input
 typedef struct node{
     char val[MAX_STRING_LEN];
     struct node * next;

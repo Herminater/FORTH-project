@@ -1,6 +1,7 @@
 #include "stackArray.h"
 #include "hashMapArray.h"
 
+// Bare interpretor "class" 
 
 #define MAXSIZE_HASHMAP 200
 

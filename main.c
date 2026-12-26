@@ -4,6 +4,8 @@
 #include <math.h>
 #include <string.h>
 #include "functions.h"
+// kørselsfil
+
 
 /*
 BUGS:
