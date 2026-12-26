@@ -2,8 +2,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#define HASH_LENGTH 100
-#define KEY_MAX_LENGTH 50
+
+#define HASH_LENGTH 200
+#define KEY_MAX_LENGTH 200
 
 /*
 Functions:
@@ -17,20 +18,26 @@ Structures:
     bucket(hash, key, value)
     hashMap()
 */
+typedef struct element{
+    int type;
+    int val;
+    char s[200];
+} element;
 
-typedef struct bucket{
+
+typedef struct bucket_element{
     int hash;
-    char key[KEY_MAX_LENGTH];
-    void (*fptr)();
-    struct bucket * next;
-} bucket;
+    char *key;
+    element * value;
+    struct bucket_element * next;
+} bucket_element;
 
-typedef struct hashMap{
-    bucket * b[HASH_LENGTH];
-} hashMap;
+typedef struct hashMapElement{
+    bucket_element * b[HASH_LENGTH];
+} hashMapElement;
 
 // generates hashvalue and assigns index within max_length of the hash map
-int generate_hash(char key[]){
+int generate_hash_string(char key[]){
     int first = (int)key[0]*100;
     int second = (int)key[1]*1000;
     int hash = (first+second)%(HASH_LENGTH-1);
@@ -38,18 +45,18 @@ int generate_hash(char key[]){
 }
 
 // creates a new bucket for the hashmap
-bucket * init_bucket(int hsh, char k[], void (*value)()){ 
-    bucket *bu = (bucket *) malloc(sizeof(bucket));
+bucket_element * init_bucket_element(int hsh, char k[], element val[]){ 
+    bucket_element *bu = (bucket_element *) malloc(sizeof(bucket_element));
     bu->hash = hsh;
-    strcpy(bu->key, k); // dette kan blive et problem med allokering af plads og overflow
-    bu->fptr = value;
+    bu->key = k;
+    bu->value = val;
     bu->next = NULL;
     return bu;
 }
 
 // initializes an empty hashmap with size hash_length
-hashMap init_hashMap(){
-    struct hashMap map;
+hashMapElement init_hashMap_element(){
+    struct hashMapElement map;
     for (int i=0; i<HASH_LENGTH; i++){
         map.b[i] = NULL;
     }
@@ -58,27 +65,28 @@ hashMap init_hashMap(){
 }
 
 // inserts key,value pair into hashmap
-void put(hashMap *map, char key[], void (*value)()){
-    int hash = generate_hash(key);
+void put_element(hashMapElement *map, char key[], element v[]){
+    int hash = generate_hash_string(key);
 
     // check for colisions
     // if no collisions:
     if (map->b[hash] == NULL){
-        map->b[hash] = init_bucket(hash, key, value);
+        map->b[hash] = init_bucket_element(hash, key, v);
         
     }
     // if colission
     else{
-        struct bucket * curr = map->b[hash];
+        struct bucket_element * curr = map->b[hash];
         do{ 
             // if value allready present:
             if (strcmp(key, curr->key) == 0){ 
-                curr->fptr = value;
+                curr->value = v;
+                // memcpy(curr->value, v, sizeof(v));
                 return;
             }
             // if hash is same but value is different
             if (curr->next == NULL){
-                curr->next = init_bucket(hash,key,value);
+                curr->next = init_bucket_element(hash,key,v);
                 return;
             }
             curr = curr->next;
@@ -88,9 +96,9 @@ void put(hashMap *map, char key[], void (*value)()){
 }
 
 // fetches value with key
-void (*get(hashMap *map, char key[])){ // retunerer en pointer til en function
-    int hash = generate_hash(key);
-    struct bucket * curr = map->b[hash];
+element * get_element(hashMapElement *map, char key[]){ // retunerer en pointer til en function
+    int hash = generate_hash_string(key);
+    struct bucket_element * curr = map->b[hash];
 
     if (curr == NULL){ // if nothing on index
         return NULL;
@@ -99,7 +107,7 @@ void (*get(hashMap *map, char key[])){ // retunerer en pointer til en function
     do{ 
         // if match
         if (strcmp(key, curr->key) == 0){
-            return curr->fptr;
+            return (element *)curr->value;
         }
         curr = curr->next;
 
@@ -112,20 +120,16 @@ void (*get(hashMap *map, char key[])){ // retunerer en pointer til en function
 
 
 // int main(){
-//     hashMap map = init_hashMap();
-//     put(&map, "test", &add);
-//     put(&map, "temp", &add);
-//     put(&map, "telt", &add);
-//     put(&map, "test", &add);
+//     hashMapElement map = init_hashMap_element();
+//     put(&map, "test", "1");
+//     put(&map, "temp", "2");
+//     put(&map, "telt", "3");
+//     put(&map, "test", "3");
 
+//     char c[50];
 
-//     void (*val1)(int, int, int*) = get(&map, "test");
-
-//     int a = 3;
-//     int b = 2;
-//     int x;
-//     val1(a,b, &x);
-//     printf("%d", x);
+//     strcpy(c, get(&map, "test"));
+//     printf("%s", c);
 //     return 0;
 
 // }

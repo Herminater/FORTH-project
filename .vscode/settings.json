@@ -1,5 +1,9 @@
 {
     "files.associations": {
-        "random": "cpp"
+        "random": "cpp",
+        "hashmap_implementation_element": "c",
+        "hashmap_implementation_element.h": "c",
+        "compare": "c",
+        "type_traits": "c"
     }
 }
