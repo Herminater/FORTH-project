@@ -33,8 +33,8 @@ int main(void){
     fptr = fopen("input.txt", "r");
 
     while (flag){
-        // fgets(c, MAXSIZE_CHAR, stdin);
-        fgets(c, MAXSIZE_CHAR, fptr); // now reads from input file
+        fgets(c, MAXSIZE_CHAR, stdin);
+        // fgets(c, MAXSIZE_CHAR, fptr); // now reads from input file
         // printf("Herman %s", c);
         str_length = strlen(c);
         // c = 1 5 dup + do 6 1 do 2 7 loop loop . . 
@@ -56,7 +56,7 @@ int main(void){
         handleList(interpretor, list, 0, BIGNUM);
         printStack(interpretor->stack);
 
-        flag = false;
+        // flag = false;
     }
     fclose(fptr);
     return 1;
