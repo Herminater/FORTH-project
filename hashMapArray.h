@@ -3,6 +3,9 @@
 #include <stdbool.h>
 #include <string.h>
 
+// dette er en oversigt over vores hashMap implementation. Den er lavet med et array for simplicitet. 
+// En version der er dynamisk og som kører i O(1) kan findes i not in use
+
 // generic array med put og get function
 
 typedef struct functions_liste_element{ // used in handle list argument 
