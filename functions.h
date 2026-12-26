@@ -8,6 +8,9 @@
 #define MAXSIZE_CHAR 1000
 #define MAXSIZE_STACK 1000
 #define BIGNUM 5000
+// det her er et overblik over de forskellige funktioner der bliver brugt i interpretoren
+// 
+
 
 // this is for testing the elements in the function list
 enum type_of_element{
